@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homelab Infrastructure Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#0a0c10; --bg-card:#12151c; --border:#1e2330; --border-bright:#2a3040; --text:#e2e4e9; --text-dim:#8b8fa3; --accent:#58a6ff; --accent-dim:rgba(88,166,255,0.08); --green:#3fb950; --green-dim:rgba(63,185,80,0.08); --yellow:#d29922; --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif; }
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+        .page{display:grid;grid-template-columns:240px 1fr;min-height:100vh}@media(max-width:768px){.page{grid-template-columns:1fr}}
+        .sidebar{background:var(--bg-card);border-right:1px solid var(--border);padding:32px 20px;position:sticky;top:0;height:100vh;overflow-y:auto}@media(max-width:768px){.sidebar{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--border)}}
+        .sidebar-title{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--accent);letter-spacing:0.05em;margin-bottom:8px}.sidebar-subtitle{font-size:12px;color:var(--text-dim);margin-bottom:32px}.sidebar-section{font-family:var(--mono);font-size:11px;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin:24px 0 8px}.sidebar a{display:block;font-size:13px;color:var(--text-dim);padding:6px 12px;border-radius:4px;transition:all 0.15s}.sidebar a:hover{color:var(--text);background:var(--accent-dim);text-decoration:none}
+        .main{padding:48px 56px;max-width:900px}@media(max-width:768px){.main{padding:32px 20px}}
+        h1{font-size:36px;font-weight:700;letter-spacing:-0.03em;margin-bottom:8px}h2{font-size:22px;font-weight:600;letter-spacing:-0.02em;margin:56px 0 20px;padding-bottom:12px;border-bottom:1px solid var(--border)}h3{font-size:16px;font-weight:600;margin:32px 0 12px}p{color:var(--text-dim);margin-bottom:16px;font-size:15px}.lead{font-size:17px;max-width:640px;margin-bottom:32px}
+        .badge{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:3px;margin-bottom:24px}.badge-green{background:var(--green-dim);color:var(--green)}
+        table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:14px}th{text-align:left;font-family:var(--mono);font-size:12px;color:var(--text-dim);letter-spacing:0.04em;text-transform:uppercase;padding:10px 16px;border-bottom:1px solid var(--border-bright);background:var(--bg-card)}td{padding:10px 16px;border-bottom:1px solid var(--border);color:var(--text-dim)}tr:hover td{background:var(--bg-card)}td:first-child{color:var(--text);font-weight:500}
+        pre{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:20px 24px;overflow-x:auto;margin:16px 0 24px;font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--text-dim)}code{font-family:var(--mono);font-size:13px;background:var(--bg-card);padding:2px 6px;border-radius:3px;color:var(--accent)}
+        .status{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px}.status::before{content:'';width:6px;height:6px;border-radius:50%}.status-up::before{background:var(--green);box-shadow:0 0 6px var(--green)}.status-planned::before{background:var(--yellow)}
+        .diagram{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:24px;margin:16px 0 24px;font-family:var(--mono);font-size:12px;line-height:1.8;white-space:pre;overflow-x:auto;color:var(--text-dim)}
+        .callout{background:var(--accent-dim);border-left:3px solid var(--accent);padding:16px 20px;border-radius:0 6px 6px 0;margin:16px 0 24px;font-size:14px;color:var(--text-dim)}
+        .footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text-dim)}
+    </style>
+</head>
+<body>
+<div class="page">
+    <nav class="sidebar">
+        <div class="sidebar-title">HOMELAB DOCS</div>
+        <div class="sidebar-subtitle">Infrastructure Runbook</div>
+        <div class="sidebar-section">Overview</div>
+        <a href="#architecture">Architecture</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#vms">Virtual Machines</a>
+        <div class="sidebar-section">Network</div>
+        <a href="#vlans">VLAN Design</a>
+        <a href="#firewall">Firewall Policy</a>
+        <a href="#dns">DNS Architecture</a>
+        <div class="sidebar-section">Services</div>
+        <a href="#monitoring">Monitoring Stack</a>
+        <a href="#services">Self-Hosted Services</a>
+        <a href="#access">Access Methods</a>
+        <div class="sidebar-section">Operations</div>
+        <a href="#storage">Storage Layout</a>
+        <a href="#runbook">Common Procedures</a>
+    </nav>
+    <main class="main">
+        <span class="badge badge-green">All Systems Operational</span>
+        <h1>Infrastructure Documentation</h1>
+        <p class="lead">Complete technical reference for a production-style homelab running on Proxmox VE with VLAN segmentation, full observability, and self-hosted services.</p>
+
+        <h2 id="architecture">Network Architecture</h2>
+        <p>Two-subnet design separating management (WAN) from production traffic (LAN). All LAN traffic is segmented across four VLANs with per-VLAN firewall policies enforced by OPNsense.</p>
+        <div class="diagram">                     Internet
+                        |
+                 Cox Router (192.168.0.1)
+                        |
+              eno1 -> vmbr0 (WAN Bridge)
+                        |
+           +-----------+-----------+
+           |                       |
+  Proxmox Node              OPNsense VM
+ (192.168.0.50)           WAN: DHCP from Cox
+                           LAN: VLAN Trunk
+                                    |
+                          vtnet1 -> vmbr1 (VLAN-aware)
+                                    |
+                         enp2s0f0 (I350-AM2)
+                                    |
+                       JGS516PE Managed Switch
+                      +------+------+------+
+                 Port 1    Port 2   Port 3+
+                (Trunk)  (Access)  (Available)
+              T:10,20,30,40  PVID:10
+
+     Ubuntu Server VM (16GB RAM, 4 cores)
+       10.0.20.20 (VLAN 20)
+       scsi0: 32GB NVMe | scsi1: 200GB HDD</div>
+
+        <h2 id="hardware">Hardware</h2>
+        <table><thead><tr><th>Component</th><th>Details</th></tr></thead><tbody>
+            <tr><td>Server</td><td>HP EliteDesk G4 600 — Intel i5-8500, 32GB DDR4</td></tr>
+            <tr><td>Hypervisor</td><td>Proxmox VE 9.1.7</td></tr>
+            <tr><td>NIC</td><td>10Gtek Intel I350-AM2 dual-port PCIe</td></tr>
+            <tr><td>Boot Storage</td><td>Samsung 970 Evo NVMe 256GB</td></tr>
+            <tr><td>Data Storage</td><td>WD 1TB HDD — hdd-storage (VM disks, game data)</td></tr>
+            <tr><td>Switch</td><td>Netgear JGS516PE — 16-port managed PoE, 802.1Q</td></tr>
+            <tr><td>UPS</td><td>CyberPower CP1500AVR</td></tr>
+        </tbody></table>
+
+        <h2 id="vms">Virtual Machines</h2>
+        <table><thead><tr><th>VM</th><th>OS</th><th>VLAN</th><th>IP</th><th>RAM</th><th>Storage</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>100 — ubuntu-server</td><td>Ubuntu 24.04 LTS</td><td>20 (Lab)</td><td>10.0.20.20</td><td>16 GB</td><td>32GB NVMe + 200GB HDD</td><td>Docker host</td></tr>
+            <tr><td>101 — OPNsense</td><td>OPNsense 25.1</td><td>Trunk</td><td>10.0.10.1</td><td>2 GB</td><td>16GB NVMe</td><td>Firewall / Router</td></tr>
+        </tbody></table>
+
+        <h2 id="vlans">VLAN Design</h2>
+        <p>Traffic isolation using 802.1Q tagging on OPNsense and the JGS516PE managed switch.</p>
+        <table><thead><tr><th>VLAN</th><th>Name</th><th>Subnet</th><th>Gateway</th><th>Purpose</th><th>Status</th></tr></thead><tbody>
+            <tr><td>1</td><td>Switch Mgmt</td><td>192.168.0.0/24</td><td>N/A</td><td>Switch management</td><td><span class="status status-up">Active</span></td></tr>
+            <tr><td>10</td><td>Trusted</td><td>10.0.10.0/24</td><td>10.0.10.1</td><td>Personal devices</td><td><span class="status status-up">Active</span></td></tr>
+            <tr><td>20</td><td>Lab</td><td>10.0.20.0/24</td><td>10.0.20.1</td><td>VMs, Docker, services</td><td><span class="status status-up">Active</span></td></tr>
+            <tr><td>30</td><td>IoT</td><td>10.0.30.0/24</td><td>10.0.30.1</td><td>Smart devices — isolated</td><td><span class="status status-up">Active</span></td></tr>
+            <tr><td>40</td><td>Guest</td><td>10.0.40.0/24</td><td>10.0.40.1</td><td>Visitors — internet only</td><td><span class="status status-up">Active</span></td></tr>
+            <tr><td>50</td><td>Security Cams</td><td>10.0.50.0/24</td><td>10.0.50.1</td><td>Future camera network</td><td><span class="status status-planned">Planned</span></td></tr>
+        </tbody></table>
+
+        <h2 id="firewall">Firewall Policy</h2>
+        <p>Per-VLAN restrictive policies enforced on OPNsense. Trusted has full access, Lab can reach Trusted and internet, IoT and Guest are internet-only.</p>
+        <table><thead><tr><th>Source</th><th>Internet</th><th>Trusted</th><th>Lab</th><th>IoT</th><th>Guest</th></tr></thead><tbody>
+            <tr><td>Trusted (10)</td><td>Allow</td><td>—</td><td>Allow</td><td>Allow</td><td>Allow</td></tr>
+            <tr><td>Lab (20)</td><td>Allow</td><td>Allow</td><td>—</td><td>Block</td><td>Block</td></tr>
+            <tr><td>IoT (30)</td><td>Allow</td><td>Block</td><td>Block</td><td>—</td><td>Block</td></tr>
+            <tr><td>Guest (40)</td><td>Allow</td><td>Block</td><td>Block</td><td>Block</td><td>—</td></tr>
+        </tbody></table>
+
+        <h2 id="dns">DNS Architecture</h2>
+        <p>Pi-hole provides network-wide ad blocking. Queries forward to OPNsense Unbound (DNSSEC) then upstream.</p>
+        <pre>Client -> Pi-hole (10.0.20.20:53) -> OPNsense Unbound (10.0.20.1) -> Internet
+Local DNS: *.homelab.local -> 10.0.20.20 -> Nginx Proxy Manager -> service port</pre>
+
+        <h2 id="monitoring">Monitoring Stack</h2>
+        <h3>Metrics Pipeline</h3>
+        <table><thead><tr><th>Component</th><th>Port</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>Prometheus</td><td>9090</td><td>Metrics scraping and storage (30-day retention)</td></tr>
+            <tr><td>Node Exporter</td><td>9100</td><td>Linux host metrics — CPU, RAM, disk, network</td></tr>
+            <tr><td>SNMP Exporter</td><td>9116</td><td>OPNsense interface traffic via SNMP v2c</td></tr>
+            <tr><td>Grafana</td><td>3000</td><td>Dashboard visualization</td></tr>
+        </tbody></table>
+        <h3>Logs Pipeline</h3>
+        <table><thead><tr><th>Component</th><th>Port</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>Loki</td><td>3100</td><td>Log aggregation (7-day retention)</td></tr>
+            <tr><td>Grafana Alloy</td><td>12345</td><td>Docker log discovery + OPNsense syslog (UDP 5514)</td></tr>
+        </tbody></table>
+        <h3>Availability</h3>
+        <table><thead><tr><th>Component</th><th>Port</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>Uptime Kuma</td><td>3001</td><td>Service monitoring + public status page</td></tr>
+        </tbody></table>
+
+        <h2 id="services">Self-Hosted Services</h2>
+        <table><thead><tr><th>Service</th><th>Port</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>Pi-hole</td><td>53, 8080</td><td>Network-wide DNS ad blocking</td></tr>
+            <tr><td>Homepage</td><td>3002</td><td>Internal services dashboard</td></tr>
+            <tr><td>Portfolio</td><td>8090</td><td>Personal website (gavinwhite.dev)</td></tr>
+            <tr><td>Nginx Proxy Manager</td><td>80, 443, 81</td><td>Reverse proxy — *.homelab.local</td></tr>
+            <tr><td>Cloudflare Tunnel</td><td>—</td><td>Public access via gavinwhite.dev</td></tr>
+            <tr><td>Minecraft</td><td>25565</td><td>Monifactory modded server (191 mods)</td></tr>
+            <tr><td>Portainer</td><td>9000</td><td>Docker container management</td></tr>
+        </tbody></table>
+
+        <h2 id="access">Access Methods</h2>
+        <table><thead><tr><th>Method</th><th>Example</th><th>Use Case</th></tr></thead><tbody>
+            <tr><td>Direct IP:port</td><td>http://10.0.20.20:3000</td><td>Local network</td></tr>
+            <tr><td>Local DNS</td><td>http://grafana.homelab.local</td><td>Clean URLs via Pi-hole + NPM</td></tr>
+            <tr><td>Tailscale VPN</td><td>http://100.89.129.32:3000</td><td>Remote access from anywhere</td></tr>
+            <tr><td>Cloudflare Tunnel</td><td>https://gavinwhite.dev</td><td>Public internet access</td></tr>
+        </tbody></table>
+
+        <h2 id="storage">Storage Layout</h2>
+        <h3>Proxmox Storage</h3>
+        <table><thead><tr><th>ID</th><th>Type</th><th>Device</th><th>Path</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>local</td><td>Directory</td><td>NVMe</td><td>/var/lib/vz</td><td>ISOs, templates</td></tr>
+            <tr><td>local-lvm</td><td>LVM-Thin</td><td>NVMe</td><td>—</td><td>VM boot disks</td></tr>
+            <tr><td>hdd-storage</td><td>Directory</td><td>1TB HDD</td><td>/mnt/hdd</td><td>VM data, backups</td></tr>
+        </tbody></table>
+        <h3>VM 100 Disk Layout</h3>
+        <table><thead><tr><th>Disk</th><th>Storage</th><th>Size</th><th>Mount</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>scsi0</td><td>local-lvm (NVMe)</td><td>32GB</td><td>/ (30GB LV)</td><td>OS, Docker, configs</td></tr>
+            <tr><td>scsi1</td><td>hdd-storage (HDD)</td><td>200GB</td><td>/mnt/gamedata</td><td>Minecraft world data</td></tr>
+        </tbody></table>
+        <div class="callout">NVMe handles OS and Docker for fast random I/O. HDD handles game data — sequential chunk I/O doesn't need SSD speed.</div>
+
+        <h2 id="runbook">Common Procedures</h2>
+        <h3>Restart monitoring</h3>
+        <pre>cd /opt/monitoring && docker compose restart</pre>
+        <h3>Restart services</h3>
+        <pre>cd /opt/services && docker compose restart</pre>
+        <div class="callout">Never run <code>docker compose down</code> on services remotely — cloudflared going down kills the Cloudflare Tunnel.</div>
+        <h3>Expand root filesystem</h3>
+        <pre>sudo lvextend -l +100%FREE /dev/mapper/ubuntu--vg-ubuntu--lv
+sudo resize2fs /dev/mapper/ubuntu--vg-ubuntu--lv</pre>
+        <h3>View container logs</h3>
+        <pre>docker logs -f container_name
+# Or via Grafana: {container="prometheus"}</pre>
+
+        <div class="footer">Built by <a href="https://gavinwhite.dev">Gavin White</a> · <a href="https://github.com/gavin-michael/HomeLab-Server">GitHub</a> · <a href="https://status.gavinwhite.dev">Status</a></div>
+    </main>
+</div>
+</body>
+</html>
